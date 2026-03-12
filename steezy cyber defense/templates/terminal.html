@@ -1,0 +1,35 @@
+<h2>AI Cyber Defense Terminal</h2>
+<pre id="terminal-output"></pre>
+<input id="cmd" placeholder="enter command">
+<button onclick="run()">Execute</button>
+
+<script>
+let terminal = document.getElementById("terminal-output");
+
+function typeWriter(text, i=0){
+    if(i < text.length){
+        terminal.innerText += text.charAt(i);
+        setTimeout(()=>typeWriter(text,i+1), 40);
+    } else {
+        terminal.innerText += "\n";
+    }
+}
+
+function run(){
+    let cmd=document.getElementById("cmd").value.toLowerCase();
+    if(cmd=="scan"){
+        terminal.innerText=""; // clear terminal
+        typeWriter("Initializing vulnerability scan...");
+        setTimeout(()=>typeWriter("Scanning ports 1-1024..."),1000);
+        setTimeout(()=>typeWriter("Checking security headers..."),2500);
+        setTimeout(()=>typeWriter("Analyzing server response..."),4000);
+        setTimeout(()=>typeWriter("Risk Level: MEDIUM"),5500);
+        setTimeout(()=>typeWriter("Scan Complete. Report saved to database."),7000);
+    } else if(cmd=="status"){
+        typeWriter("System secure. No active threats detected.");
+    } else {
+        typeWriter("Unknown command");
+    }
+}
+</script>
+<a href="/">Home</a>

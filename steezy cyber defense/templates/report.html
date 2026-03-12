@@ -1,0 +1,13 @@
+<h2>Scan Reports</h2>
+{% for scan in scans %}
+<p>
+Target: {{scan[1]}}<br>
+IP: {{scan[2]}}<br>
+Ports: {{scan[3]}}<br>
+Risk: {{scan[4]}}<br>
+Server: {{scan[5]}}<br>
+Date: {{scan[6]}}<br>
+</p>
+<hr>
+{% endfor %}
+<a href="/">Home</a>

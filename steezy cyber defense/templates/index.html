@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Steezy Cyber Defense</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Leaflet JS for live map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <h1>STEeZY CYBER DEFENSE</h1>
+    <p>Advanced Cybersecurity Intelligence Platform</p>
+
+    <!-- Live Cyber Attack Map -->
+    <div id="map" style="width: 90%; height: 400px; margin:auto;"></div>
+
+    <!-- Animated Threat Alerts -->
+    <div id="alerts-container"></div>
+
+    <!-- Navigation -->
+    <a href="/scanner">Vulnerability Scanner</a>
+    <a href="/password">Password Analyzer</a>
+    <a href="/login">Admin Login</a>
+    <a href="/simulate">Attack Simulator</a>
+    <a href="/terminal">Cyber Terminal</a>
+    <a href="/report">Scan Reports</a>
+
+    <!-- Scripts -->
+    <script>
+    // --------- Live Cyber Attack Map ---------
+    var map = L.map('map').setView([20,0], 2);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 5,
+    }).addTo(map);
+
+    function simulateAttack() {
+        const attacks = [
+            {lat:40.7128, lon:-74.0060, city:"New York"},
+            {lat:51.5074, lon:-0.1278, city:"London"},
+            {lat:35.6895, lon:139.6917, city:"Tokyo"},
+            {lat:-33.8688, lon:151.2093, city:"Sydney"},
+            {lat:28.6139, lon:77.2090, city:"Delhi"}
+        ];
+        const attack = attacks[Math.floor(Math.random()*attacks.length)];
+        var marker = L.circleMarker([attack.lat, attack.lon], {
+            color:'red',
+            radius:10,
+            fillOpacity:0.7
+        }).addTo(map);
+        marker.bindPopup("Cyber Attack Detected in "+attack.city).openPopup();
+    }
+
+    setInterval(simulateAttack, 3000);
+
+    // --------- Animated Threat Alerts ---------
+    function randomAlert(){
+        const messages = ["INTRUSION DETECTED","MALWARE ALERT","PORT SCAN ALERT","SQL INJECTION ATTEMPT"];
+        const alertText = messages[Math.floor(Math.random()*messages.length)];
+        const alertDiv = document.createElement("div");
+        alertDiv.className="alert";
+        alertDiv.innerText=alertText;
+        alertDiv.style.top=Math.random()*80+"%";
+        alertDiv.style.left=Math.random()*80+"%";
+        document.body.appendChild(alertDiv);
+        setTimeout(()=>{alertDiv.remove();},3000);
+    }
+    setInterval(randomAlert, 5000);
+
+    </script>
+</body>
+</html>

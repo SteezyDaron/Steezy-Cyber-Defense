@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>STEEZY CYBER DEFENCE Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Leaflet Map CSS and JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<h1>STEEZY CYBER DEFENCE Dashboard</h1>
+
+<!-- Live Cyber Attack Map -->
+<h2>Live Cyber Attack Map</h2>
+<div id="map" style="width:90%;height:500px;margin:auto;"></div>
+
+<!-- Dashboard Counters -->
+<div class="counters">
+    <div class="counter-box">
+        <h3>Total Scans</h3>
+        <p id="total-scans" class="counter">0</p>
+    </div>
+    <div class="counter-box">
+        <h3>Total Attacks</h3>
+        <p id="total-attacks" class="counter">0</p>
+    </div>
+    <div class="counter-box">
+        <h3>High-Risk Targets</h3>
+        <p id="high-risk" class="counter">0</p>
+    </div>
+</div>
+
+<!-- Scans Table -->
+<table id="scan-table">
+    <tr>
+        <th>Target</th>
+        <th>IP</th>
+        <th>Ports</th>
+        <th>Risk</th>
+        <th>Server</th>
+        <th>Date</th>
+    </tr>
+    {% for scan in scans %}
+    <tr {% if scan[4]=='High' %}class="high-risk-row"{% endif %}>
+        <td>{{scan[1]}}</td>
+        <td>{{scan[2]}}</td>
+        <td>{{scan[3]}}</td>
+        <td class="risk-{{scan[4]|lower}}">{{scan[4]}}</td>
+        <td>{{scan[5]}}</td>
+        <td>{{scan[6]}}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<!-- Logout -->
+<a href="/logout">Logout</a>
+
+<!-- Alert Sound -->
+<audio id="alert-sound" src="/static/alert.mp3" preload="auto"></audio>
+
+<!-- ---------------- SCRIPTS ---------------- -->
+<script>
+/* ---------------- Leaflet Map ---------------- */
+var map = L.map('map').setView([20,0], 2);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; OpenStreetMap contributors',
+    subdomains:'abcd',
+    maxZoom:19
+}).addTo(map);
+
+function generateAttack(){
+    var srcLat = Math.random()*180-90;
+    var srcLng = Math.random()*360-180;
+    var tgtLat = Math.random()*180-90;
+    var tgtLng = Math.random()*360-180;
+
+    var src = L.circleMarker([srcLat, srcLng], {radius:5,color:'red',fillColor:'red',fillOpacity:0.8}).addTo(map);
+    var tgt = L.circleMarker([tgtLat, tgtLng], {radius:5,color:'yellow',fillColor:'yellow',fillOpacity:0.8}).addTo(map);
+    var line = L.polyline([[srcLat, srcLng],[tgtLat,tgtLng]], {color:'lime',weight:2,opacity:0.7}).addTo(map);
+
+    setTimeout(()=>{map.removeLayer(src);map.removeLayer(tgt);map.removeLayer(line);},5000);
+}
+setInterval(generateAttack,1000);
+
+/* ---------------- Animated Counters & Table ---------------- */
+let previousHighRiskIds = new Set();
+let firstLoad = true;
+
+function animateCounter(element, value){
+    let current = parseInt(element.innerText) || 0;
+    let increment = Math.ceil((value - current) / 20);
+    if(increment<1) increment=1;
+    let interval = setInterval(()=>{
+        current += increment;
+        if(current >= value){current = value; clearInterval(interval);}
+        element.innerText=current;
+    },30);
+}
+
+function updateDashboard(){
+    fetch("/api/dashboard_data")
+    .then(response=>response.json())
+    .then(data=>{
+        animateCounter(document.getElementById("total-scans"), data.total_scans);
+        animateCounter(document.getElementById("total-attacks"), data.total_attacks);
+        animateCounter(document.getElementById("high-risk"), data.high_risk);
+
+        fetch("/api/scans_table").then(resp=>resp.json()).then(scans=>{
+            const table = document.getElementById("scan-table");
+            table.innerHTML = `<tr>
+                <th>Target</th>
+                <th>IP</th>
+                <th>Ports</th>
+                <th>Risk</th>
+                <th>Server</th>
+                <th>Date</th>
+            </tr>`;
+            scans.forEach(scan=>{
+                const tr = document.createElement("tr");
+                if(scan.risk=='High'){
+                    tr.classList.add("high-risk-row");
+                    if(firstLoad){
+                        document.getElementById("alert-sound").play();
+                        previousHighRiskIds.add(scan.id);
+                    } else if(!previousHighRiskIds.has(scan.id)){
+                        tr.classList.add("blink");
+                        document.getElementById("alert-sound").play();
+                        previousHighRiskIds.add(scan.id);
+                    }
+                }
+                tr.innerHTML = `<td>${scan.target}</td>
+                                <td>${scan.ip}</td>
+                                <td>${scan.ports}</td>
+                                <td class="risk-${scan.risk.toLowerCase()}">${scan.risk}</td>
+                                <td>${scan.server}</td>
+                                <td>${scan.date}</td>`;
+                table.appendChild(tr);
+            });
+            firstLoad=false;
+        });
+    });
+}
+
+updateDashboard();
+setInterval(updateDashboard,3000);
+</script>
+
+</body>
+</html>

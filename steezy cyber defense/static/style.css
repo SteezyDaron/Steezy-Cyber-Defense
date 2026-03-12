@@ -1,0 +1,136 @@
+/* ---------------- Body & Typography ---------------- */
+body{
+    background:black;
+    color:#00ff9c;
+    font-family:monospace;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+
+/* ---------------- Links ---------------- */
+a{
+    display:block;
+    margin:15px;
+    color:#00ff9c;
+    text-decoration:none;
+    font-size:20px;
+}
+a:hover{
+    color:#00ffaa;
+}
+
+/* ---------------- Buttons ---------------- */
+button{
+    background:#00ff9c;
+    border:none;
+    padding:10px 20px;
+    font-family:monospace;
+    cursor:pointer;
+}
+button:hover{
+    background:#00ffaa;
+}
+
+/* ---------------- Inputs ---------------- */
+input{
+    padding:10px;
+    margin:10px;
+    font-family:monospace;
+    border:2px solid #00ff9c;
+    border-radius:5px;
+    background:#111;
+    color:#00ff9c;
+}
+
+/* ---------------- Tables ---------------- */
+table{
+    margin:auto;
+    color:white;
+    border-collapse:collapse;
+    width:90%;
+}
+table, th, td{
+    border:1px solid #00ff9c;
+    padding:8px;
+    text-align:center;
+}
+th{
+    background:#111;
+}
+tr:nth-child(even){
+    background:#222;
+}
+
+/* ---------------- Animated Threat Alerts ---------------- */
+.alert{
+    color:red;
+    font-size:25px;
+    animation:blink 1s infinite;
+    position:absolute;
+}
+@keyframes blink{
+    0%{opacity:1}
+    50%{opacity:0}
+    100%{opacity:1}
+}
+
+/* ---------------- Dashboard Counters ---------------- */
+.counters{
+    display:flex;
+    justify-content:center;
+    margin:20px 0;
+}
+.counter-box{
+    background: #111;
+    border: 2px solid #00ff9c;
+    padding:20px;
+    margin:10px;
+    width:150px;
+    border-radius:10px;
+}
+.counter-box h3{
+    margin:0 0 10px 0;
+    font-size:18px;
+    color:#00ff9c;
+}
+.counter-box p.counter{
+    font-size:30px;
+    margin:0;
+}
+
+/* ---------------- Risk Color Codes ---------------- */
+.risk-low{
+    color:#00ff9c; /* Green */
+    font-weight:bold;
+}
+.risk-medium{
+    color:#ffff00; /* Yellow */
+    font-weight:bold;
+}
+.risk-high{
+    color:#ff3333; /* Red */
+    font-weight:bold;
+}
+
+/* ---------------- Map Styling ---------------- */
+#map{
+    border:2px solid #00ff9c;
+    border-radius:10px;
+    margin:20px auto;
+}
+
+/* ---------------- Blinking High-Risk Row ---------------- */
+@keyframes blinkRow {
+    0% {background-color: #ff3333;}
+    50% {background-color: #550000;}
+    100% {background-color: #ff3333;}
+}
+.blink{
+    animation: blinkRow 1s infinite;
+}
+
+/* High-risk row for static high-risk entries */
+.high-risk-row{
+    background-color:#330000;
+}
